@@ -68,6 +68,15 @@ nav button span{font-size:22px}nav button.on{color:var(--txt)}
 .dica{color:var(--sub);font-size:13px;line-height:1.45;margin:0}
 .op{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .op select{width:100%}
+.placar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.placar div{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 4px}
+.placar small{display:block;color:var(--sub);font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+.placar b{font-size:24px}
+#modoJogo{text-align:center;color:var(--sub);font-size:13px;margin:10px 0 0}
+.dpad{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:10px;width:min(78vw,300px);aspect-ratio:1;margin:18px auto 6px;touch-action:none;user-select:none}
+.dpad button{border:none;border-radius:22px;background:linear-gradient(160deg,#1d2a57,#121a3a);border:1px solid var(--line);color:#fff;font-size:34px;box-shadow:0 4px 0 #0a0f24}
+.dpad button:active,.dpad button.ap{transform:translateY(3px);box-shadow:0 1px 0 #0a0f24;background:linear-gradient(160deg,#2b56b8,#1a3477)}
+.dpad .c{background:radial-gradient(circle,#0f1630,#0a0f22);box-shadow:none;font-size:13px;color:var(--sub)}
 .rod{color:var(--sub);text-align:center;font-size:12px;margin:18px 0 8px}
 </style>
 </head>
@@ -158,6 +167,21 @@ nav button span{font-size:22px}nav button.on{color:var(--txt)}
   <div class="card"><p class="dica">&#128161; Funciona melhor com v&iacute;deos de <b>jogos antigos</b> e desenhos simples, com fundo escuro e cores fortes. Mantenha o app aberto e a tela ligada enquanto toca. Se a matriz ficar travando, baixe os quadros por segundo ou use 16 cores.</p></div>
 </section>
 
+<!-- JOGO -->
+<section id="tab-jogo">
+  <h2>Rob&ocirc; no Labirinto</h2>
+  <div class="card">
+    <div class="placar"><div><small>Pontos</small><b id="jPts">0</b></div><div><small>Vidas</small><b id="jVid">&#10084;&#65039;&#10084;&#65039;&#10084;&#65039;</b></div><div><small>N&iacute;vel</small><b id="jNiv">1</b></div></div>
+    <p id="modoJogo">Toque em Jogar ou numa seta para come&ccedil;ar.</p>
+    <div class="dpad" id="dpad">
+      <span></span><button data-d="u">&#9650;</button><span></span>
+      <button data-d="l">&#9664;</button><button class="c" id="jogar">JOGAR</button><button data-d="r">&#9654;</button>
+      <span></span><button data-d="d">&#9660;</button><span></span>
+    </div>
+  </div>
+  <div class="card"><p class="dica">&#127873; Recolha todos os presentes do labirinto e fuja dos bonecos de neve. Voc&ecirc; tamb&eacute;m pode <b>deslizar o dedo</b> sobre o controle. Quando ningu&eacute;m est&aacute; jogando, o rob&ocirc; joga sozinho na janela.</p></div>
+</section>
+
 <!-- MENSAGEM -->
 <section id="tab-mensagem">
   <h2>Mensagem</h2>
@@ -180,6 +204,7 @@ nav button span{font-size:22px}nav button.on{color:var(--txt)}
   <button data-tab="efeitos" class="on"><span>&#10024;</span>Efeitos</button>
   <button data-tab="desenhar"><span>&#127912;</span>Desenhar</button>
   <button data-tab="videos"><span>&#127916;</span>V&iacute;deos</button>
+  <button data-tab="jogo"><span>&#127918;</span>Jogo</button>
   <button data-tab="mensagem"><span>&#128172;</span>Mensagem</button>
 </nav>
 <div id="toast"></div>
@@ -237,7 +262,7 @@ function mostrarEstado(){
 }
 
 /* ---------- Efeitos ---------- */
-const EFEITOS=[['neve','❄️','Neve'],['chuva','🌧️','Chuva'],['estrelas','✨','Estrelas'],['arvore','🎄','Árvore'],['texto','💬','Mensagem'],['arcoiris','🌈','Arco-íris'],['desenho','🖼️','Desenho'],['cor','🎨','Cor fixa'],['desligado','⏻','Desligar']];
+const EFEITOS=[['neve','❄️','Neve'],['chuva','🌧️','Chuva'],['estrelas','✨','Estrelas'],['arvore','🎄','Árvore'],['texto','💬','Mensagem'],['arcoiris','🌈','Arco-íris'],['desenho','🖼️','Desenho'],['jogo','🎮','Jogo'],['cor','🎨','Cor fixa'],['desligado','⏻','Desligar']];
 EFEITOS.forEach(([e,i,n])=>{const b=document.createElement('button');b.className='ef';b.dataset.e=e;b.innerHTML='<span>'+i+'</span>'+n;
   b.onclick=()=>{st.efeito=e;mostrarEstado();cmd('E:'+e);if(st.auto&&(e==='cor'||e==='desligado'||e==='desenho')){}};$('efeitos').appendChild(b)});
 $('auto').onchange=e=>{st.auto=e.target.checked?1:0;cmd('A:'+st.auto)};
@@ -499,6 +524,26 @@ let contEnvTotal=0;
 setInterval(()=>{$('stEnv').textContent=contEnv;$('stKb').textContent=(contBytes/1024).toFixed(1);contEnvTotal+=contEnv;contEnv=0;contBytes=0;
   if(!tocando){ultQuadrosMat=null;contEnvTotal=0;$('stMat').textContent='–'}},1000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&tocando)pausarVideo()});
+
+/* ---------- Jogo ---------- */
+function enviarRapido(txt){if(!chCmd)return;const b=enc.encode(txt);
+  fila=fila.catch(()=>{}).then(()=>chCmd.writeValueWithoutResponse?chCmd.writeValueWithoutResponse(b):chCmd.writeValueWithResponse(b)).catch(e=>console.warn(e))}
+function direcao(d){if(!chCmd){toast('Toque em Conectar primeiro');return}enviarRapido('J:'+d);if(navigator.vibrate)navigator.vibrate(15);
+  const b=document.querySelector('.dpad button[data-d="'+d+'"]');if(b){b.classList.add('ap');setTimeout(()=>b.classList.remove('ap'),120)}}
+document.querySelectorAll('.dpad button[data-d]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();direcao(b.dataset.d)}));
+$('jogar').addEventListener('pointerdown',e=>{e.preventDefault();if(!chCmd){toast('Toque em Conectar primeiro');return}enviarRapido('G');st.efeito='jogo';mostrarEstado();if(navigator.vibrate)navigator.vibrate([20,40,20])});
+let toque=null;
+$('dpad').addEventListener('touchstart',e=>{const t=e.touches[0];toque=[t.clientX,t.clientY]},{passive:true});
+$('dpad').addEventListener('touchmove',e=>{if(!toque)return;const t=e.touches[0],dx=t.clientX-toque[0],dy=t.clientY-toque[1];
+  if(Math.max(Math.abs(dx),Math.abs(dy))>28){direcao(Math.abs(dx)>Math.abs(dy)?(dx>0?'r':'l'):(dy>0?'d':'u'));toque=[t.clientX,t.clientY]}},{passive:true});
+document.addEventListener('keydown',e=>{if(!$('tab-jogo').classList.contains('ativa'))return;const m={ArrowUp:'u',ArrowDown:'d',ArrowLeft:'l',ArrowRight:'r'}[e.key];if(m){e.preventDefault();direcao(m)}});
+setInterval(async()=>{
+  if(!$('tab-jogo').classList.contains('ativa')||!chEst||!chCmd||tocando)return;
+  try{await fila.catch(()=>{});const v=await chEst.readValue(),e=JSON.parse(new TextDecoder().decode(v));if(!e.jogo)return;
+    $('jPts').textContent=e.jogo.pontos;$('jNiv').textContent=e.jogo.nivel;$('jVid').textContent=e.jogo.vidas>0?'❤️'.repeat(e.jogo.vidas):'–';
+    $('modoJogo').textContent=e.efeito!=='jogo'?'Toque em Jogar ou numa seta para começar.':e.jogo.fim?'Fim de jogo! Toque em Jogar para tentar de novo.':e.jogo.demo?'Modo demonstração — toque numa seta para assumir o controle.':'Valendo! Boa sorte 🎄';
+    if(st.efeito!==e.efeito){st.efeito=e.efeito;mostrarEstado()}}catch(e){}
+},1000);
 
 /* ---------- Inicio ---------- */
 if(!navigator.bluetooth)$('semBt').style.display='block';
