@@ -54,12 +54,20 @@ input[type=text]{width:100%;font-size:16px;padding:13px;border-radius:12px;borde
 select{font-size:15px;padding:10px;border-radius:10px;border:1px solid var(--line);background:#0a1024;color:var(--txt)}
 #previa{width:100%;display:block;border-radius:12px;background:#000;margin-bottom:12px}
 nav{position:fixed;bottom:0;left:0;right:0;z-index:6;display:flex;justify-content:space-around;background:rgba(10,15,33,.97);border-top:1px solid var(--line);padding:8px 0 calc(8px + env(safe-area-inset-bottom))}
-nav button{background:none;border:none;color:var(--sub);font-size:12px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 16px}
+nav button{background:none;border:none;color:var(--sub);font-size:12px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 8px;flex:1}
 nav button span{font-size:22px}nav button.on{color:var(--txt)}
 #toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%) translateY(20px);background:#1d2750;border:1px solid var(--line);color:var(--txt);padding:11px 16px;border-radius:12px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;max-width:88vw;text-align:center;z-index:9}
 #toast.v{opacity:1;transform:translateX(-50%)}
 .barra{height:6px;border-radius:9px;background:#1a2347;overflow:hidden;margin-top:10px;display:none}.barra i{display:block;height:100%;width:0;background:var(--acc2);transition:width .1s}
 .aviso{background:#2a1c0a;border:1px solid #6b4a12;color:#ffd590;border-radius:14px;padding:12px;font-size:14px;margin-bottom:12px;display:none}
+#fonteBox{display:none;border-radius:12px;overflow:hidden;background:#000;margin-bottom:10px;max-height:200px;text-align:center}
+#fonteBox video,#fonteBox img{max-width:100%;max-height:200px;display:block;margin:0 auto}
+#vprev{width:100%;display:block;border-radius:12px;background:#000}
+.stats{display:flex;justify-content:space-between;color:var(--sub);font-size:12px;margin-top:8px}
+.stats b{color:var(--txt)}
+.dica{color:var(--sub);font-size:13px;line-height:1.45;margin:0}
+.op{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.op select{width:100%}
 .rod{color:var(--sub);text-align:center;font-size:12px;margin:18px 0 8px}
 </style>
 </head>
@@ -121,6 +129,35 @@ nav button span{font-size:22px}nav button.on{color:var(--txt)}
   <div class="card"><div class="gal" id="galeria"></div></div>
 </section>
 
+<!-- VIDEOS -->
+<section id="tab-videos">
+  <h2>V&iacute;deo ao vivo</h2>
+  <div class="card">
+    <div id="fonteBox"><video id="vid" playsinline muted loop></video><img id="gif" alt=""></div>
+    <canvas id="vprev"></canvas>
+    <div class="stats"><span>Enviando: <b id="stEnv">0</b> qps</span><span>Matriz: <b id="stMat">&ndash;</b> qps</span><span><b id="stKb">0</b> KB/s</span></div>
+    <div class="row" style="margin-top:12px;gap:8px">
+      <button class="btn sec" id="escolherVid">&#128193; Escolher v&iacute;deo ou GIF</button>
+    </div>
+    <div class="row" style="margin-top:8px;gap:8px">
+      <button class="btn" id="playVid" disabled>&#9654; Tocar na matriz</button>
+      <button class="btn sec peq" id="pararVid">&#9632; Parar</button>
+    </div>
+    <input type="file" id="arqVid" accept="video/*,image/gif" hidden>
+  </div>
+  <div class="card">
+    <div class="op">
+      <div><label class="l">Enquadrar</label><select id="vFit"><option value="cobrir">Preencher (corta)</option><option value="caber">Caber inteiro</option><option value="esticar">Esticar</option></select></div>
+      <div><label class="l">Cores</label><select id="vCores"><option value="16">16 (mais r&aacute;pido)</option><option value="256">256 (mais bonito)</option></select></div>
+    </div>
+    <div style="margin-top:14px" class="row sp"><label class="l">Quadros por segundo</label><b id="vFpsV">15</b></div>
+    <input type="range" id="vFps" min="4" max="30" value="15">
+    <div class="row sp" style="margin-top:12px"><label class="l">Real&ccedil;ar cores</label><label class="sw"><input type="checkbox" id="vSat" checked><i></i></label></div>
+    <div class="row sp" style="margin-top:12px"><label class="l">Repetir</label><label class="sw"><input type="checkbox" id="vLoop" checked><i></i></label></div>
+  </div>
+  <div class="card"><p class="dica">&#128161; Funciona melhor com v&iacute;deos de <b>jogos antigos</b> e desenhos simples, com fundo escuro e cores fortes. Mantenha o app aberto e a tela ligada enquanto toca. Se a matriz ficar travando, baixe os quadros por segundo ou use 16 cores.</p></div>
+</section>
+
 <!-- MENSAGEM -->
 <section id="tab-mensagem">
   <h2>Mensagem</h2>
@@ -142,6 +179,7 @@ nav button span{font-size:22px}nav button.on{color:var(--txt)}
 <nav>
   <button data-tab="efeitos" class="on"><span>&#10024;</span>Efeitos</button>
   <button data-tab="desenhar"><span>&#127912;</span>Desenhar</button>
+  <button data-tab="videos"><span>&#127916;</span>V&iacute;deos</button>
   <button data-tab="mensagem"><span>&#128172;</span>Mensagem</button>
 </nav>
 <div id="toast"></div>
@@ -360,6 +398,107 @@ $('enviarTexto').onclick=async()=>{const t=$('texto').value.trim()||'Feliz Natal
 const PRONTAS=['Feliz Natal!','Boas Festas!','Feliz Ano Novo!','Ho Ho Ho!','Korol Tech - Futuro em movimento','Feliz 2027!'];
 PRONTAS.forEach(t=>{const b=document.createElement('button');b.className='btn sec';b.style.marginBottom='8px';b.textContent=t;
   b.onclick=()=>{$('texto').value=t;previaReset();window.scrollTo({top:0,behavior:'smooth'})};$('prontas').appendChild(b)});
+
+/* ---------- Videos ao vivo ---------- */
+const vid=$('vid'),gif=$('gif'),vprev=$('vprev');
+const vc=document.createElement('canvas');vc.width=W;vc.height=H;const vctx=vc.getContext('2d',{willReadFrequently:true});
+let fonte=null,tocando=false,timerVid=null,ocupado=false,idQuadro=0,pedaco=500,wakeLock=null;
+let contEnv=0,contBytes=0,ultQuadrosMat=null,semAvanco=0;
+$('vFps').oninput=e=>{$('vFpsV').textContent=e.target.value;if(tocando)iniciarTimer()};
+$('escolherVid').onclick=()=>$('arqVid').click();
+$('arqVid').onchange=ev=>{const f=ev.target.files[0];if(!f)return;pararVideo(false);
+  const url=URL.createObjectURL(f);$('fonteBox').style.display='block';
+  if(f.type==='image/gif'){vid.style.display='none';vid.removeAttribute('src');gif.style.display='block';gif.src=url;fonte=gif}
+  else{gif.style.display='none';gif.removeAttribute('src');vid.style.display='block';vid.src=url;vid.loop=$('vLoop').checked;fonte=vid;vid.play().then(()=>vid.pause()).catch(()=>{})}
+  $('playVid').disabled=false;ev.target.value='';
+  setTimeout(()=>quadroVideo(true),300)};
+$('vLoop').onchange=e=>vid.loop=e.target.checked;
+vid.addEventListener('ended',()=>{if(tocando&&!vid.loop)pararVideo(true)});
+$('playVid').onclick=()=>tocando?pausarVideo():tocarVideo();
+$('pararVid').onclick=()=>pararVideo(true);
+
+function desenharFonte(){
+  const el=fonte,sw=el.videoWidth||el.naturalWidth,sh=el.videoHeight||el.naturalHeight;if(!sw||!sh)return false;
+  vctx.fillStyle='#000';vctx.fillRect(0,0,W,H);vctx.imageSmoothingEnabled=true;vctx.imageSmoothingQuality='high';
+  const m=$('vFit').value;
+  if(m==='esticar')vctx.drawImage(el,0,0,W,H);
+  else{const e=m==='cobrir'?Math.max(W/sw,H/sh):Math.min(W/sw,H/sh),w=sw*e,h=sh*e;vctx.drawImage(el,(W-w)/2,(H-h)/2,w,h)}
+  return true;
+}
+function prepararPixels(){
+  const d=vctx.getImageData(0,0,W,H).data,sat=$('vSat').checked,out=new Uint8Array(W*H*3);
+  for(let k=0;k<W*H;k++){let r=d[k*4],g=d[k*4+1],b=d[k*4+2];
+    if(sat){const m=(r+g+b)/3;r=m+(r-m)*1.4;g=m+(g-m)*1.4;b=m+(b-m)*1.4}
+    r=r<0?0:r>255?255:r;g=g<0?0:g>255?255:g;b=b<0?0:b>255?255:b;
+    if(r<24&&g<24&&b<24)r=g=b=0;out[k*3]=r;out[k*3+1]=g;out[k*3+2]=b}
+  return out;
+}
+// Paleta: cores mais frequentes + alguns passos de k-means
+function quantizar(px,n){
+  const N=W*H,cont=new Map();
+  for(let k=0;k<N;k++){const key=(px[k*3]>>4)<<8|(px[k*3+1]>>4)<<4|(px[k*3+2]>>4);const c=cont.get(key);
+    if(c){c[0]++;c[1]+=px[k*3];c[2]+=px[k*3+1];c[3]+=px[k*3+2]}else cont.set(key,[1,px[k*3],px[k*3+1],px[k*3+2]])}
+  let pal=[...cont.values()].sort((a,b)=>b[0]-a[0]).slice(0,n).map(c=>[c[1]/c[0],c[2]/c[0],c[3]/c[0]]);
+  while(pal.length<n)pal.push([0,0,0]);
+  const idx=new Uint8Array(N),it=n>16?1:3;
+  for(let t=0;t<=it;t++){const soma=new Float64Array(n*4);
+    for(let k=0;k<N;k++){const r=px[k*3],g=px[k*3+1],b=px[k*3+2];let best=0,bd=1e12;
+      for(let c=0;c<n;c++){const p=pal[c],dr=r-p[0],dg=g-p[1],db=b-p[2],dd=2*dr*dr+4*dg*dg+3*db*db;if(dd<bd){bd=dd;best=c;if(dd===0)break}}
+      idx[k]=best;const s=best*4;soma[s]+=r;soma[s+1]+=g;soma[s+2]+=b;soma[s+3]++}
+    if(t<it)for(let c=0;c<n;c++){const s=c*4;if(soma[s+3])pal[c]=[soma[s]/soma[s+3],soma[s+1]/soma[s+3],soma[s+2]/soma[s+3]]}}
+  return{pal:pal.map(p=>p.map(v=>Math.round(v))),idx};
+}
+function montarQuadro(q,n){
+  const bpp=n>16?8:4,dados=bpp===8?W*H:Math.ceil(W*H/2),b=new Uint8Array(2+n*3+dados);
+  b[0]=bpp;b[1]=n>=256?0:n;q.pal.forEach((p,i)=>b.set(p,2+i*3));const o=2+n*3;
+  if(bpp===8)b.set(q.idx,o);else for(let k=0;k<W*H;k+=2)b[o+k/2]=(q.idx[k]<<4)|(k+1<W*H?q.idx[k+1]:0);
+  return b;
+}
+async function enviarQuadro(b){
+  if(!chCmd)return;
+  idQuadro=(idQuadro+1)&255;
+  for(;;){
+    const util=pedaco-6,total=Math.ceil(b.length/util);
+    if(total>64){if(pedaco<500){toast('Conexão lenta: usando 16 cores');$('vCores').value='16'}return}
+    try{for(let i=0;i<total;i++){const off=i*util,parte=b.subarray(off,off+util),pk=new Uint8Array(6+parte.length);
+        pk.set([0x10,idQuadro,total,i,off>>8,off&255]);pk.set(parte,6);
+        await (chCmd.writeValueWithoutResponse?chCmd.writeValueWithoutResponse(pk):chCmd.writeValueWithResponse(pk));contBytes+=pk.length}
+      return}
+    catch(e){if(!chCmd)return;if(b._tentou){b._tentou=0;if(!reduzirPedaco())throw e}else{b._tentou=1;await new Promise(r=>setTimeout(r,40))}}
+  }
+}
+function reduzirPedaco(){const tam=[500,244,180,100,20];const i=tam.indexOf(pedaco);if(i<0||i===tam.length-1)return false;pedaco=tam[i+1];console.log('pedaco ->',pedaco);return true}
+async function quadroVideo(soPrevia){
+  if(!fonte||ocupado)return;ocupado=true;
+  try{if(desenharFonte()){
+      const n=+$('vCores').value,q=quantizar(prepararPixels(),n),ver=new Uint8Array(W*H*3);
+      for(let k=0;k<W*H;k++)ver.set(q.pal[q.idx[k]],k*3);
+      const cel=Math.floor((vprev.clientWidth||340)*devicePixelRatio/W);if(vprev.width!==cel*W){vprev.width=cel*W;vprev.height=cel*H}
+      desenharLEDs(vprev,1,ver,cel);
+      if(!soPrevia&&chCmd){await enviarQuadro(montarQuadro(q,n));contEnv++;
+        if(performance.now()-ultLeitura>1000&&chEst){ultLeitura=performance.now();await lerQuadrosMatriz()}}}}
+  catch(e){console.warn(e)}
+  ocupado=false;
+}
+function iniciarTimer(){clearInterval(timerVid);timerVid=setInterval(()=>quadroVideo(false),1000/+$('vFps').value)}
+async function tocarVideo(){
+  if(!fonte)return;if(!chCmd)toast('Sem conexão: mostrando só a prévia');
+  tocando=true;$('playVid').innerHTML='&#10073;&#10073; Pausar';if(fonte===vid)vid.play().catch(()=>{});
+  iniciarTimer();try{wakeLock=await navigator.wakeLock?.request('screen')}catch(e){}
+}
+function pausarVideo(){tocando=false;clearInterval(timerVid);$('playVid').innerHTML='&#9654; Tocar na matriz';if(fonte===vid)vid.pause();try{wakeLock&&wakeLock.release()}catch(e){}wakeLock=null}
+function pararVideo(avisarMatriz){pausarVideo();if(fonte===vid){try{vid.currentTime=0}catch(e){}}if(avisarMatriz&&chCmd)cmd('X')}
+let ultLeitura=0;
+async function lerQuadrosMatriz(){
+  try{const v=await chEst.readValue(),e=JSON.parse(new TextDecoder().decode(v)),agora=performance.now();
+    if(ultQuadrosMat!==null){const qps=Math.round((e.quadros-ultQuadrosMat[0])*1000/(agora-ultQuadrosMat[1]));$('stMat').textContent=qps;
+      if(qps===0&&contEnvTotal>3&&++semAvanco>=2){semAvanco=0;if(reduzirPedaco())toast('Ajustando o tamanho dos pacotes…')}else if(qps>0)semAvanco=0}
+    ultQuadrosMat=[e.quadros,agora]}catch(e){}
+}
+let contEnvTotal=0;
+setInterval(()=>{$('stEnv').textContent=contEnv;$('stKb').textContent=(contBytes/1024).toFixed(1);contEnvTotal+=contEnv;contEnv=0;contBytes=0;
+  if(!tocando){ultQuadrosMat=null;contEnvTotal=0;$('stMat').textContent='–'}},1000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&tocando)pausarVideo()});
 
 /* ---------- Inicio ---------- */
 if(!navigator.bluetooth)$('semBt').style.display='block';
