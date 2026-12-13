@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070b18">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<title>Korol Matriz</title>
+<style>
+:root{--bg:#070b18;--card:#0f1630;--card2:#141d3d;--line:#223059;--txt:#e9edff;--sub:#8d97c4;--acc:#3d8bff;--acc2:#00d1b2;--red:#ff4d5e}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:rgba(7,11,24,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.brand{display:flex;gap:10px;align-items:center}
+.logo{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--acc),var(--acc2));display:grid;place-items:center;font-weight:800;font-size:19px;color:#fff}
+.brand b{display:block;font-size:16px}.brand small{color:var(--sub);font-size:12px}
+.con{border:1px solid var(--line);background:var(--card2);color:var(--txt);border-radius:999px;padding:9px 14px;font-size:14px;display:flex;gap:8px;align-items:center}
+.dot{width:9px;height:9px;border-radius:50%;background:#6b7280}.con.on .dot{background:#22c55e;box-shadow:0 0 8px #22c55e}
+main{max-width:560px;margin:0 auto;padding:14px 14px 0}
+section{display:none}section.ativa{display:block}
+h2{font-size:15px;color:var(--sub);font-weight:600;margin:18px 2px 10px;text-transform:uppercase;letter-spacing:.06em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.ef{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:14px 6px;color:var(--txt);font-size:13px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.ef span{font-size:26px}.ef.on{border-color:var(--acc);background:linear-gradient(160deg,#1b3a7a,#142048);box-shadow:0 0 0 1px var(--acc) inset}
+.row{display:flex;align-items:center;gap:10px}.row.sp{justify-content:space-between}
+label.l{font-size:14px;color:var(--sub)}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.sw{position:relative;width:48px;height:28px;flex:none}.sw input{opacity:0;width:0;height:0}
+.sw i{position:absolute;inset:0;background:#2a3358;border-radius:99px;transition:.2s}.sw i:before{content:"";position:absolute;width:22px;height:22px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.sw input:checked+i{background:var(--acc)}.sw input:checked+i:before{transform:translateX(20px)}
+.btn{border:none;border-radius:12px;padding:13px 14px;font-size:15px;font-weight:600;background:var(--acc);color:#fff;width:100%}
+.btn.sec{background:var(--card2);border:1px solid var(--line);color:var(--txt);font-weight:500}
+.btn.peq{width:auto;padding:10px 12px;font-size:14px}
+.btn:disabled{opacity:.5}
+#tela{width:100%;display:block;border-radius:12px;background:#000;touch-action:none}
+.ferr{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:10px}
+.ferr button{background:var(--card2);border:1px solid var(--line);border-radius:12px;color:var(--txt);padding:9px 2px;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.ferr button span{font-size:19px}.ferr button.on{border-color:var(--acc);background:#1b3a7a}
+.pal{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:12px}
+.cor{aspect-ratio:1;border-radius:50%;border:2px solid transparent;box-shadow:0 0 0 1px var(--line)}
+.cor.on{border-color:#fff}
+.corpick{position:relative;overflow:hidden;background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red)}
+.corpick input{position:absolute;inset:0;opacity:0;width:100%;height:100%}
+.mods{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.mods canvas,.gal canvas{width:100%;border-radius:10px;background:#000;display:block;image-rendering:pixelated}
+.mods div,.gal div{position:relative;text-align:center;font-size:11px;color:var(--sub)}
+.gal{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.gal b{position:absolute;top:-6px;right:-6px;background:var(--red);color:#fff;border-radius:50%;width:20px;height:20px;font-size:12px;line-height:20px}
+.vazio{color:var(--sub);font-size:13px;text-align:center;padding:8px}
+input[type=text]{width:100%;font-size:16px;padding:13px;border-radius:12px;border:1px solid var(--line);background:#0a1024;color:var(--txt)}
+select{font-size:15px;padding:10px;border-radius:10px;border:1px solid var(--line);background:#0a1024;color:var(--txt)}
+#previa{width:100%;display:block;border-radius:12px;background:#000;margin-bottom:12px}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:6;display:flex;justify-content:space-around;background:rgba(10,15,33,.97);border-top:1px solid var(--line);padding:8px 0 calc(8px + env(safe-area-inset-bottom))}
+nav button{background:none;border:none;color:var(--sub);font-size:12px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 16px}
+nav button span{font-size:22px}nav button.on{color:var(--txt)}
+#toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%) translateY(20px);background:#1d2750;border:1px solid var(--line);color:var(--txt);padding:11px 16px;border-radius:12px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;max-width:88vw;text-align:center;z-index:9}
+#toast.v{opacity:1;transform:translateX(-50%)}
+.barra{height:6px;border-radius:9px;background:#1a2347;overflow:hidden;margin-top:10px;display:none}.barra i{display:block;height:100%;width:0;background:var(--acc2);transition:width .1s}
+.aviso{background:#2a1c0a;border:1px solid #6b4a12;color:#ffd590;border-radius:14px;padding:12px;font-size:14px;margin-bottom:12px;display:none}
+.rod{color:var(--sub);text-align:center;font-size:12px;margin:18px 0 8px}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="logo">K</div><div><b>Korol Matriz</b><small>Futuro em movimento</small></div></div>
+  <button class="con" id="btnCon"><i class="dot"></i><span id="conTxt">Conectar</span></button>
+</header>
+
+<main>
+<div class="aviso" id="semBt">Este navegador n&atilde;o tem Bluetooth. Abra este link no <b>Chrome do Android</b> e ligue o Bluetooth e a localiza&ccedil;&atilde;o do celular.</div>
+
+<!-- EFEITOS -->
+<section id="tab-efeitos" class="ativa">
+  <h2>Efeitos</h2>
+  <div class="grid" id="efeitos"></div>
+  <h2>Ajustes</h2>
+  <div class="card">
+    <div class="row sp"><label class="l">Trocar de efeito sozinho (30 s)</label><label class="sw"><input type="checkbox" id="auto"><i></i></label></div>
+    <div style="margin-top:14px" class="row sp"><label class="l">Brilho</label><b id="bv"></b></div>
+    <input type="range" id="brilho" min="5" max="255" value="100">
+    <div style="margin-top:10px" class="row sp"><label class="l">Velocidade</label><b id="vv"></b></div>
+    <input type="range" id="vel" min="1" max="10" value="5">
+  </div>
+  <div class="card">
+    <div class="row sp"><label class="l">Cor fixa</label>
+      <div class="row"><input type="color" id="corFixa" value="#ff8800" style="width:44px;height:36px;border:none;background:none;padding:0"><button class="btn peq" id="usarCor">Acender</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- DESENHAR -->
+<section id="tab-desenhar">
+  <h2>Desenhar</h2>
+  <div class="card">
+    <canvas id="tela"></canvas>
+    <div class="ferr">
+      <button data-f="pincel" class="on"><span>&#9999;&#65039;</span>Pincel</button>
+      <button data-f="borracha"><span>&#129533;</span>Borracha</button>
+      <button data-f="balde"><span>&#129699;</span>Balde</button>
+      <button id="desfazer"><span>&#8630;&#65039;</span>Desfazer</button>
+      <button id="limpar"><span>&#128465;&#65039;</span>Limpar</button>
+    </div>
+    <div class="pal" id="paleta"></div>
+    <div class="row sp" style="margin-top:14px"><label class="l">Ao vivo (aparece na matriz enquanto desenha)</label><label class="sw"><input type="checkbox" id="aoVivo"><i></i></label></div>
+    <div class="row" style="margin-top:12px;gap:8px">
+      <button class="btn" id="enviarImg">Enviar para a matriz</button>
+    </div>
+    <div class="barra" id="barra"><i></i></div>
+    <div class="row" style="margin-top:8px;gap:8px">
+      <button class="btn sec" id="btnFoto">&#128247; Foto &rarr; pixel art</button>
+      <button class="btn sec" id="salvarGal">&#11088; Salvar</button>
+    </div>
+    <input type="file" id="arquivo" accept="image/*" hidden>
+  </div>
+  <h2>Modelos de Natal</h2>
+  <div class="card"><div class="mods" id="modelos"></div></div>
+  <h2>Meus desenhos</h2>
+  <div class="card"><div class="gal" id="galeria"></div></div>
+</section>
+
+<!-- MENSAGEM -->
+<section id="tab-mensagem">
+  <h2>Mensagem</h2>
+  <div class="card">
+    <canvas id="previa"></canvas>
+    <input type="text" id="texto" maxlength="110" placeholder="Feliz Natal!">
+    <div class="pal" id="paletaTexto"></div>
+    <div class="row sp" style="margin-top:14px"><label class="l">Tamanho</label>
+      <select id="tam"><option value="1">Pequeno</option><option value="2" selected>M&eacute;dio</option><option value="3">Grande</option><option value="4">Gigante</option></select>
+    </div>
+    <div style="margin-top:14px"><button class="btn" id="enviarTexto">Mostrar na matriz</button></div>
+  </div>
+  <h2>Prontas</h2>
+  <div class="card" id="prontas"></div>
+</section>
+<div class="rod">Korol Tech &middot; Futuro em movimento</div>
+</main>
+
+<nav>
+  <button data-tab="efeitos" class="on"><span>&#10024;</span>Efeitos</button>
+  <button data-tab="desenhar"><span>&#127912;</span>Desenhar</button>
+  <button data-tab="mensagem"><span>&#128172;</span>Mensagem</button>
+</nav>
+<div id="toast"></div>
+
+<script>
+"use strict";
+const W=39,H=30;
+const SV='6e400001-7b1f-4c1a-9a7e-4b0f6f2b1a01',CMD='6e400002-7b1f-4c1a-9a7e-4b0f6f2b1a01',EST='6e400003-7b1f-4c1a-9a7e-4b0f6f2b1a01';
+const FONTE=[  [0x00,0x00,0x00,0x00,0x00],  [0x00,0x00,0x5F,0x00,0x00],  [0x00,0x07,0x00,0x07,0x00],  [0x14,0x7F,0x14,0x7F,0x14],  [0x24,0x2A,0x7F,0x2A,0x12],  [0x23,0x13,0x08,0x64,0x62],  [0x36,0x49,0x55,0x22,0x50],  [0x00,0x05,0x03,0x00,0x00],  [0x00,0x1C,0x22,0x41,0x00],  [0x00,0x41,0x22,0x1C,0x00],  [0x08,0x2A,0x1C,0x2A,0x08],  [0x08,0x08,0x3E,0x08,0x08],  [0x00,0x50,0x30,0x00,0x00],  [0x08,0x08,0x08,0x08,0x08],  [0x00,0x60,0x60,0x00,0x00],  [0x20,0x10,0x08,0x04,0x02],  [0x3E,0x51,0x49,0x45,0x3E],  [0x00,0x42,0x7F,0x40,0x00],  [0x42,0x61,0x51,0x49,0x46],  [0x21,0x41,0x45,0x4B,0x31],  [0x18,0x14,0x12,0x7F,0x10],  [0x27,0x45,0x45,0x45,0x39],  [0x3C,0x4A,0x49,0x49,0x30],  [0x01,0x71,0x09,0x05,0x03],  [0x36,0x49,0x49,0x49,0x36],  [0x06,0x49,0x49,0x29,0x1E],  [0x00,0x36,0x36,0x00,0x00],  [0x00,0x56,0x36,0x00,0x00],  [0x08,0x14,0x22,0x41,0x00],  [0x14,0x14,0x14,0x14,0x14],  [0x00,0x41,0x22,0x14,0x08],  [0x02,0x01,0x51,0x09,0x06],  [0x32,0x49,0x79,0x41,0x3E],  [0x7E,0x11,0x11,0x11,0x7E],  [0x7F,0x49,0x49,0x49,0x36],  [0x3E,0x41,0x41,0x41,0x22],  [0x7F,0x41,0x41,0x22,0x1C],  [0x7F,0x49,0x49,0x49,0x41],  [0x7F,0x09,0x09,0x01,0x01],  [0x3E,0x41,0x41,0x51,0x32],  [0x7F,0x08,0x08,0x08,0x7F],  [0x00,0x41,0x7F,0x41,0x00],  [0x20,0x40,0x41,0x3F,0x01],  [0x7F,0x08,0x14,0x22,0x41],  [0x7F,0x40,0x40,0x40,0x40],  [0x7F,0x02,0x04,0x02,0x7F],  [0x7F,0x04,0x08,0x10,0x7F],  [0x3E,0x41,0x41,0x41,0x3E],  [0x7F,0x09,0x09,0x09,0x06],  [0x3E,0x41,0x51,0x21,0x5E],  [0x7F,0x09,0x19,0x29,0x46],  [0x46,0x49,0x49,0x49,0x31],  [0x01,0x01,0x7F,0x01,0x01],  [0x3F,0x40,0x40,0x40,0x3F],  [0x1F,0x20,0x40,0x20,0x1F],  [0x7F,0x20,0x18,0x20,0x7F],  [0x63,0x14,0x08,0x14,0x63],  [0x03,0x04,0x78,0x04,0x03],  [0x61,0x51,0x49,0x45,0x43],  [0x00,0x7F,0x41,0x41,0x00],  [0x02,0x04,0x08,0x10,0x20],  [0x00,0x41,0x41,0x7F,0x00],  [0x04,0x02,0x01,0x02,0x04],  [0x40,0x40,0x40,0x40,0x40],  [0x00,0x01,0x02,0x04,0x00],  [0x20,0x54,0x54,0x54,0x78],  [0x7F,0x48,0x44,0x44,0x38],  [0x38,0x44,0x44,0x44,0x20],  [0x38,0x44,0x44,0x48,0x7F],  [0x38,0x54,0x54,0x54,0x18],  [0x08,0x7E,0x09,0x01,0x02],  [0x08,0x54,0x54,0x54,0x3C],  [0x7F,0x08,0x04,0x04,0x78],  [0x00,0x44,0x7D,0x40,0x00],  [0x20,0x40,0x44,0x3D,0x00],  [0x7F,0x10,0x28,0x44,0x00],  [0x00,0x41,0x7F,0x40,0x00],  [0x7C,0x04,0x18,0x04,0x78],  [0x7C,0x08,0x04,0x04,0x78],  [0x38,0x44,0x44,0x44,0x38],  [0x7C,0x14,0x14,0x14,0x08],  [0x08,0x14,0x14,0x18,0x7C],  [0x7C,0x08,0x04,0x04,0x08],  [0x48,0x54,0x54,0x54,0x20],  [0x04,0x3F,0x44,0x40,0x20],  [0x3C,0x40,0x40,0x20,0x7C],  [0x1C,0x20,0x40,0x20,0x1C],  [0x3C,0x40,0x30,0x40,0x3C],  [0x44,0x28,0x10,0x28,0x44],  [0x0C,0x50,0x50,0x50,0x3C],  [0x44,0x64,0x54,0x4C,0x44],  [0x00,0x08,0x36,0x41,0x00],  [0x00,0x00,0x7F,0x00,0x00],  [0x00,0x41,0x36,0x08,0x00],  [0x08,0x04,0x08,0x10,0x08]];
+const $=id=>document.getElementById(id);
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('v');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('v'),2600)}
+
+/* ---------- Bluetooth ---------- */
+let disp=null,chCmd=null,chEst=null,fila=Promise.resolve(),st={};
+const enc=new TextEncoder();
+function setCon(ok,txt){$('btnCon').classList.toggle('on',ok);$('conTxt').textContent=txt||(ok?'Conectado':'Conectar')}
+async function conectar(){
+  if(!navigator.bluetooth){$('semBt').style.display='block';toast('Bluetooth indisponível neste navegador');return}
+  try{
+    if(!disp){
+      disp=await navigator.bluetooth.requestDevice({filters:[{namePrefix:'Matriz'}],optionalServices:[SV]});
+      disp.addEventListener('gattserverdisconnected',()=>{chCmd=null;setCon(false,'Reconectar');toast('Matriz desconectada')});
+    }
+    setCon(false,'Conectando…');
+    const srv=await disp.gatt.connect();
+    const s=await srv.getPrimaryService(SV);
+    chCmd=await s.getCharacteristic(CMD);chEst=await s.getCharacteristic(EST);
+    setCon(true);toast('Conectado na '+disp.name);
+    await lerEstado();
+  }catch(e){
+    setCon(false,disp?'Reconectar':'Conectar');
+    if(e.name!=='NotFoundError')toast('Não conectou: '+e.message);
+  }
+}
+$('btnCon').onclick=()=>{if(chCmd){if(confirm('Desconectar da matriz?'))disp.gatt.disconnect()}else conectar()};
+function enviar(bytes){
+  if(!chCmd){toast('Toque em Conectar primeiro');return Promise.reject(new Error('desconectado'))}
+  fila=fila.catch(()=>{}).then(()=>chCmd.writeValueWithResponse(bytes));
+  return fila;
+}
+function cmd(s){return enviar(enc.encode(s)).catch(e=>console.warn(e))}
+async function lerEstado(){
+  try{await fila.catch(()=>{});await new Promise(r=>setTimeout(r,150));
+    const v=await chEst.readValue();st=JSON.parse(new TextDecoder().decode(v));mostrarEstado()}catch(e){console.warn(e)}
+}
+function mostrarEstado(){
+  document.querySelectorAll('.ef').forEach(b=>b.classList.toggle('on',b.dataset.e===st.efeito));
+  $('auto').checked=!!st.auto;
+  if(st.brilho){$('brilho').value=st.brilho;$('bv').textContent=Math.round(st.brilho/2.55)+'%'}
+  if(st.vel){$('vel').value=st.vel;$('vv').textContent=st.vel}
+  if(st.corFixa)$('corFixa').value='#'+st.corFixa;
+  if(st.texto!==undefined&&document.activeElement!==$('texto')&&!$('texto').value){$('texto').value=st.texto;previaReset()}
+  if(st.tam)$('tam').value=st.tam;
+  if(st.corTexto){corTexto='#'+st.corTexto;marcarPaleta('paletaTexto',corTexto)}
+}
+
+/* ---------- Efeitos ---------- */
+const EFEITOS=[['neve','❄️','Neve'],['chuva','🌧️','Chuva'],['estrelas','✨','Estrelas'],['arvore','🎄','Árvore'],['texto','💬','Mensagem'],['arcoiris','🌈','Arco-íris'],['desenho','🖼️','Desenho'],['cor','🎨','Cor fixa'],['desligado','⏻','Desligar']];
+EFEITOS.forEach(([e,i,n])=>{const b=document.createElement('button');b.className='ef';b.dataset.e=e;b.innerHTML='<span>'+i+'</span>'+n;
+  b.onclick=()=>{st.efeito=e;mostrarEstado();cmd('E:'+e);if(st.auto&&(e==='cor'||e==='desligado'||e==='desenho')){}};$('efeitos').appendChild(b)});
+$('auto').onchange=e=>{st.auto=e.target.checked?1:0;cmd('A:'+st.auto)};
+$('brilho').oninput=e=>$('bv').textContent=Math.round(e.target.value/2.55)+'%';
+$('brilho').onchange=e=>cmd('B:'+e.target.value);
+$('vel').oninput=e=>$('vv').textContent=e.target.value;
+$('vel').onchange=e=>cmd('V:'+e.target.value);
+$('usarCor').onclick=()=>{cmd('F:'+$('corFixa').value.slice(1)).then(()=>cmd('E:cor'));st.efeito='cor';mostrarEstado()};
+$('bv').textContent='39%';$('vv').textContent='5';
+
+/* ---------- Abas ---------- */
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('ativa',s.id==='tab-'+b.dataset.tab));
+  if(b.dataset.tab==='desenhar')desenharTela();window.scrollTo(0,0)});
+
+/* ---------- Desenho ---------- */
+const CORES=['#ff0000','#ff6a00','#ffc400','#ffffff','#00c83c','#006b1e','#00d1ff','#0040ff','#8a2be2','#ff2d95','#8b4513','#ffd8a8','#7f7f7f'];
+let pix=new Uint8Array(W*H*3),corAtual='#ff0000',ferramenta='pincel',historico=[];
+try{const s=localStorage.getItem('korol_atual');if(s)pix=b64ParaPix(s)}catch(e){}
+const tela=$('tela'),ctx=tela.getContext('2d');
+function hexRGB(h){const n=parseInt(h.slice(1),16);return[n>>16&255,n>>8&255,n&255]}
+function getP(x,y){const i=(y*W+x)*3;return[pix[i],pix[i+1],pix[i+2]]}
+function setP(x,y,c){const i=(y*W+x)*3;pix[i]=c[0];pix[i+1]=c[1];pix[i+2]=c[2]}
+function pixParaB64(p){let s='';p.forEach(b=>s+=String.fromCharCode(b));return btoa(s)}
+function b64ParaPix(b){const s=atob(b),p=new Uint8Array(W*H*3);for(let i=0;i<p.length&&i<s.length;i++)p[i]=s.charCodeAt(i);return p}
+function guardar(){try{localStorage.setItem('korol_atual',pixParaB64(pix))}catch(e){}}
+function desenharLEDs(c,g,p,cel){
+  const r=c.getContext('2d');r.fillStyle='#000';r.fillRect(0,0,c.width,c.height);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=(y*W+x)*3,a=p[i],b=p[i+1],d=p[i+2];
+    r.fillStyle=(a|b|d)?'rgb('+a+','+b+','+d+')':'#11162a';
+    if(cel>6){r.beginPath();r.arc(x*cel+cel/2,y*cel+cel/2,cel*0.38,0,7);r.fill()}else r.fillRect(x*cel,y*cel,cel-g,cel-g)}
+}
+function desenharTela(){
+  const larg=tela.clientWidth||340,cel=Math.floor(larg*devicePixelRatio/W);
+  tela.width=cel*W;tela.height=cel*H;tela._cel=cel;desenharLEDs(tela,1,pix,cel)
+}
+window.addEventListener('resize',desenharTela);
+function celula(ev){const r=tela.getBoundingClientRect();return[Math.floor((ev.clientX-r.left)/r.width*W),Math.floor((ev.clientY-r.top)/r.height*H)]}
+function empilhar(){historico.push(pix.slice());if(historico.length>30)historico.shift()}
+let pend=new Map(),enviando=false,ultimo=null;
+function marcarVivo(x,y){if(!$('aoVivo').checked||!chCmd)return;pend.set(y*W+x,1);descarregar()}
+async function descarregar(){
+  if(enviando||!pend.size)return;enviando=true;
+  try{while(pend.size){const ks=[...pend.keys()].slice(0,36);ks.forEach(k=>pend.delete(k));
+      const b=new Uint8Array(1+ks.length*5);b[0]=2;
+      ks.forEach((k,j)=>{const x=k%W,y=(k/W)|0,c=getP(x,y);b.set([x,y,c[0],c[1],c[2]],1+j*5)});
+      await enviar(b)}}catch(e){console.warn(e)}
+  enviando=false;
+}
+function pintar(x,y){
+  if(x<0||y<0||x>=W||y>=H)return;
+  const c=ferramenta==='borracha'?[0,0,0]:hexRGB(corAtual);
+  const o=getP(x,y);if(o[0]===c[0]&&o[1]===c[1]&&o[2]===c[2])return;
+  setP(x,y,c);marcarVivo(x,y);
+  const cel=tela._cel,r=ctx;r.fillStyle='#000';r.fillRect(x*cel,y*cel,cel,cel);
+  r.fillStyle=(c[0]|c[1]|c[2])?'rgb('+c+')':'#11162a';r.beginPath();r.arc(x*cel+cel/2,y*cel+cel/2,cel*0.38,0,7);r.fill();
+}
+function linha(x0,y0,x1,y1){const dx=Math.abs(x1-x0),dy=Math.abs(y1-y0),n=Math.max(dx,dy);for(let i=0;i<=n;i++){pintar(Math.round(x0+(x1-x0)*i/(n||1)),Math.round(y0+(y1-y0)*i/(n||1)))}}
+function balde(x,y){
+  const alvo=getP(x,y).join(),c=hexRGB(corAtual);if(alvo===c.join())return;
+  const pilha=[[x,y]];while(pilha.length){const[a,b]=pilha.pop();if(a<0||b<0||a>=W||b>=H||getP(a,b).join()!==alvo)continue;setP(a,b,c);marcarVivo(a,b);pilha.push([a+1,b],[a-1,b],[a,b+1],[a,b-1])}
+  desenharTela();
+}
+tela.addEventListener('pointerdown',ev=>{tela.setPointerCapture(ev.pointerId);empilhar();const[x,y]=celula(ev);
+  if(ferramenta==='balde'){balde(x,y);guardar();return}ultimo=[x,y];pintar(x,y)});
+tela.addEventListener('pointermove',ev=>{if(!ultimo)return;const[x,y]=celula(ev);linha(ultimo[0],ultimo[1],x,y);ultimo=[x,y]});
+tela.addEventListener('pointerup',()=>{ultimo=null;guardar()});
+tela.addEventListener('pointercancel',()=>{ultimo=null;guardar()});
+document.querySelectorAll('.ferr button[data-f]').forEach(b=>b.onclick=()=>{ferramenta=b.dataset.f;document.querySelectorAll('.ferr button[data-f]').forEach(x=>x.classList.toggle('on',x===b))});
+$('desfazer').onclick=()=>{if(!historico.length)return;pix=historico.pop();desenharTela();guardar();if($('aoVivo').checked&&chCmd)enviarImagem(true)};
+$('limpar').onclick=()=>{empilhar();pix=new Uint8Array(W*H*3);desenharTela();guardar();if($('aoVivo').checked&&chCmd)cmd('L')};
+function montarPaleta(id,cb,inicial){
+  const el=$(id);el.innerHTML='';
+  CORES.forEach(c=>{const d=document.createElement('button');d.className='cor';d.style.background=c;d.dataset.c=c;d.onclick=()=>{cb(c);marcarPaleta(id,c)};el.appendChild(d)});
+  const p=document.createElement('label');p.className='cor corpick';const inp=document.createElement('input');inp.type='color';inp.value=inicial;
+  inp.oninput=()=>{cb(inp.value);marcarPaleta(id,inp.value)};p.appendChild(inp);el.appendChild(p);marcarPaleta(id,inicial);
+}
+function marcarPaleta(id,c){$(id).querySelectorAll('.cor').forEach(d=>d.classList.toggle('on',d.dataset.c===c))}
+montarPaleta('paleta',c=>{corAtual=c;if(ferramenta==='borracha'){ferramenta='pincel';document.querySelectorAll('.ferr button[data-f]').forEach(x=>x.classList.toggle('on',x.dataset.f==='pincel'))}},corAtual);
+
+async function enviarImagem(silencioso){
+  if(!chCmd){toast('Toque em Conectar primeiro');return}
+  const barra=$('barra'),i=barra.firstElementChild;barra.style.display='block';$('enviarImg').disabled=true;
+  try{const N=180;for(let off=0;off<pix.length;off+=N){const pedaco=pix.subarray(off,off+N),b=new Uint8Array(3+pedaco.length);
+      b[0]=1;b[1]=off>>8;b[2]=off&255;b.set(pedaco,3);await enviar(b);i.style.width=Math.round((off+N)/pix.length*100)+'%'}
+    await enviar(enc.encode('I'));st.efeito='desenho';st.auto=0;mostrarEstado();if(!silencioso)toast('Desenho na matriz!')}
+  catch(e){toast('Falhou ao enviar: '+e.message)}
+  $('enviarImg').disabled=false;setTimeout(()=>{barra.style.display='none';i.style.width='0'},600);
+}
+$('enviarImg').onclick=()=>enviarImagem(false);
+
+/* Foto -> pixel art */
+$('btnFoto').onclick=()=>$('arquivo').click();
+$('arquivo').onchange=ev=>{const f=ev.target.files[0];if(!f)return;const img=new Image();
+  img.onload=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;const r=c.getContext('2d');r.fillStyle='#000';r.fillRect(0,0,W,H);
+    const esc=Math.max(W/img.width,H/img.height),w=img.width*esc,h=img.height*esc;r.imageSmoothingQuality='high';r.drawImage(img,(W-w)/2,(H-h)/2,w,h);
+    const d=r.getImageData(0,0,W,H).data;empilhar();
+    for(let k=0;k<W*H;k++){let a=d[k*4],b=d[k*4+1],e=d[k*4+2];const m=(a+b+e)/3;
+      a=Math.min(255,Math.max(0,m+(a-m)*1.35));b=Math.min(255,Math.max(0,m+(b-m)*1.35));e=Math.min(255,Math.max(0,m+(e-m)*1.35));
+      if(Math.max(a,b,e)<28){a=b=e=0}pix[k*3]=a;pix[k*3+1]=b;pix[k*3+2]=e}
+    desenharTela();guardar();URL.revokeObjectURL(img.src);toast('Pronto! Toque em "Enviar para a matriz"')};
+  img.src=URL.createObjectURL(f);ev.target.value=''};
+
+/* Modelos de Natal (desenhados por codigo) */
+function novo(){return new Uint8Array(W*H*3)}
+function P(p,x,y,c){x=Math.round(x);y=Math.round(y);if(x<0||y<0||x>=W||y>=H)return;const i=(y*W+x)*3;p[i]=c[0];p[i+1]=c[1];p[i+2]=c[2]}
+function circ(p,cx,cy,r,c){for(let y=0;y<H;y++)for(let x=0;x<W;x++)if((x-cx)**2+(y-cy)**2<=r*r+r*0.6)P(p,x,y,c)}
+function ret(p,x0,y0,x1,y1,c){for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)P(p,x,y,c)}
+function flocos(p,n,seed){let s=seed;for(let k=0;k<n;k++){s=(s*9301+49297)%233280;const x=s%W;s=(s*9301+49297)%233280;const y=s%H;const i=(y*W+x)*3;if(!(p[i]|p[i+1]|p[i+2]))P(p,x,y,[90,90,110])}}
+const BR=[255,255,255],VM=[230,0,20],OU=[255,170,0],VD=[0,130,40],LA=[255,100,0],CZ=[60,60,70];
+const MODELOS={
+  'Boneco de neve':()=>{const p=novo();ret(p,0,28,38,29,[150,150,170]);circ(p,19,21,7,BR);circ(p,19,10,5,BR);
+    ret(p,14,4,24,5,BR);ret(p,15,0,23,3,VM);ret(p,13,15,25,16,VM);ret(p,24,16,25,19,VM);
+    P(p,17,9,[0,0,0]);P(p,21,9,[0,0,0]);ret(p,19,11,22,11,LA);[18,21,24].forEach(y=>P(p,19,y,[0,0,0]));
+    P(p,17,13,CZ);P(p,18,13,CZ);P(p,20,13,CZ);P(p,21,13,CZ);flocos(p,26,7);return p},
+  'Presente':()=>{const p=novo();ret(p,8,12,30,28,VM);ret(p,7,11,31,13,[200,0,20]);ret(p,18,9,20,28,OU);ret(p,7,18,31,20,OU);
+    circ(p,14,7,3,OU);circ(p,24,7,3,OU);circ(p,14,7,1,[0,0,0]);circ(p,24,7,1,[0,0,0]);ret(p,18,7,20,10,[255,200,40]);flocos(p,18,3);return p},
+  'Bola de Natal':()=>{const p=novo();circ(p,19,17,11,VM);ret(p,16,4,22,6,OU);P(p,19,2,CZ);P(p,18,1,CZ);P(p,20,1,CZ);P(p,19,3,CZ);
+    for(let x=0;x<W;x++){[13,21].forEach(y=>{const i=(y*W+x)*3;if(p[i]===230)P(p,x,y,OU)})}
+    for(let x=0;x<W;x+=3){const i=(17*W+x)*3;if(p[i]===230)P(p,x,17,BR)}circ(p,15,13,2,[255,120,130]);P(p,14,12,BR);flocos(p,22,11);return p},
+  'Estrela':()=>{const p=novo();const pts=[];for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,r=k%2?6:14;pts.push([19+r*Math.cos(a),15.5+r*Math.sin(a)])}
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){let d=false;for(let i=0,j=9;i<10;j=i++){const[xi,yi]=pts[i],[xj,yj]=pts[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)d=!d}
+      if(d)P(p,x,y,Math.abs(x-19)+Math.abs(y-15)<6?[255,240,150]:[255,180,0])}flocos(p,30,5);return p},
+};
+function miniatura(p){const c=document.createElement('canvas');c.width=W*4;c.height=H*4;desenharLEDs(c,1,p,4);return c}
+Object.entries(MODELOS).forEach(([n,f])=>{const p=f(),d=document.createElement('div');d.appendChild(miniatura(p));d.append(n);
+  d.onclick=()=>{empilhar();pix=p.slice();desenharTela();guardar();toast(n+' carregado. Toque em "Enviar para a matriz"');window.scrollTo({top:0,behavior:'smooth'})};$('modelos').appendChild(d)});
+
+/* Galeria */
+function lerGal(){try{return JSON.parse(localStorage.getItem('korol_galeria')||'[]')}catch(e){return[]}}
+function mostrarGal(){const g=lerGal(),el=$('galeria');el.innerHTML='';
+  if(!g.length){el.innerHTML='<div class="vazio" style="grid-column:1/-1">Toque em &#11088; Salvar para guardar seus desenhos aqui.</div>';return}
+  g.forEach((s,k)=>{const p=b64ParaPix(s),d=document.createElement('div');d.appendChild(miniatura(p));const x=document.createElement('b');x.textContent='×';
+    x.onclick=e=>{e.stopPropagation();if(confirm('Apagar este desenho?')){const n=lerGal();n.splice(k,1);localStorage.setItem('korol_galeria',JSON.stringify(n));mostrarGal()}};
+    d.appendChild(x);d.onclick=()=>{empilhar();pix=p;desenharTela();guardar();window.scrollTo({top:0,behavior:'smooth'})};el.appendChild(d)})}
+$('salvarGal').onclick=()=>{const g=lerGal();g.unshift(pixParaB64(pix));if(g.length>24)g.pop();try{localStorage.setItem('korol_galeria',JSON.stringify(g));toast('Salvo em Meus desenhos')}catch(e){toast('Sem espaço para salvar')}mostrarGal()};
+mostrarGal();
+
+/* ---------- Mensagem ---------- */
+let corTexto='#ff2020';
+montarPaleta('paletaTexto',c=>{corTexto=c},corTexto);
+function semAcento(s){return s.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\x20-\x7e]/g,'')}
+const prev=$('previa');let posPrev=W;
+function previaReset(){posPrev=W}
+function quadroPrevia(){
+  const cel=Math.floor((prev.clientWidth||340)*devicePixelRatio/W);if(prev.width!==cel*W){prev.width=cel*W;prev.height=cel*H}
+  const p=novo(),t=semAcento($('texto').value||'Feliz Natal!'),tam=+$('tam').value,c=hexRGB(corTexto),y0=Math.floor((H-7*tam)/2),x0=Math.floor(posPrev);
+  for(let i=0;i<t.length;i++){const g=FONTE[t.charCodeAt(i)-32]||FONTE[31];for(let col=0;col<5;col++)for(let r=0;r<7;r++)if(g[col]>>r&1)
+    for(let a=0;a<tam;a++)for(let b=0;b<tam;b++)P(p,x0+(i*6+col)*tam+a,y0+r*tam+b,c)}
+  posPrev-=0.25*tam*(+$('vel').value/5);if(posPrev<-t.length*6*tam)posPrev=W;
+  if($('tab-mensagem').classList.contains('ativa'))desenharLEDs(prev,1,p,cel);requestAnimationFrame(quadroPrevia)}
+requestAnimationFrame(quadroPrevia);
+$('texto').oninput=previaReset;$('tam').onchange=previaReset;
+$('enviarTexto').onclick=async()=>{const t=$('texto').value.trim()||'Feliz Natal!';
+  await cmd('T:'+t);await cmd('C:'+corTexto.slice(1));await cmd('Z:'+$('tam').value);await cmd('E:texto');
+  st.efeito='texto';mostrarEstado();if(chCmd)toast('Mensagem na matriz!')};
+const PRONTAS=['Feliz Natal!','Boas Festas!','Feliz Ano Novo!','Ho Ho Ho!','Korol Tech - Futuro em movimento','Feliz 2027!'];
+PRONTAS.forEach(t=>{const b=document.createElement('button');b.className='btn sec';b.style.marginBottom='8px';b.textContent=t;
+  b.onclick=()=>{$('texto').value=t;previaReset();window.scrollTo({top:0,behavior:'smooth'})};$('prontas').appendChild(b)});
+
+/* ---------- Inicio ---------- */
+if(!navigator.bluetooth)$('semBt').style.display='block';
+desenharTela();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
